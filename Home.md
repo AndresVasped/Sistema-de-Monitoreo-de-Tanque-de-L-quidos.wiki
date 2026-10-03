@@ -1,0 +1,1 @@
+Esta documentación detalla la arquitectura, configuración y validación física de un sistema automatizado para el monitoreo de niveles en un tanque de líquidos químicos. El proyecto utiliza lógica combinacional implementada a través de diagramas Ladder en OpenPLC, simulación de interfaz humano-máquina (HMI) en CODESYS y validación de hardware mediante un microcontrolador ESP32.
