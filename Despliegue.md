@@ -1,4 +1,4 @@
-### 3. Ensamblaje de Hardware (Protoboard)
+### Ensamblaje de Hardware (Protoboard)
 
 **Módulo de Salidas (LEDs H1, H3, H4, H5)**
 Conecté cada uno de los 4 LEDs externos con su propia resistencia a tierra. Para la salida del nivel bajo (H2) el LED estaba dañado por lo que aproveché el LED azul que viene integrado directamente en la placa del microcontrolador ESP32.
