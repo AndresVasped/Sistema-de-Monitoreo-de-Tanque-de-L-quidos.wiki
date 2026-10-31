@@ -1,5 +1,9 @@
-**Introducción**
+## Introducción
 
-Este proyecto consiste en el diseño y la validación de un sistema automatizado para el monitoreo de niveles en un tanque de almacenamiento de líquidos. Aplicando principios de lógica combinacional, el sistema evalúa el estado de tres sensores (B1, B2 y B3) para identificar cinco condiciones operativas distintas (H1 a H5), las cuales van desde un tanque completamente vacío hasta una alerta de sobrecapacidad, incluyendo una lógica de protección que detecta errores físicos o combinaciones imposibles en los sensores.
+Este proyecto consiste en el diseño, implementación y validación de un gemelo digital para el monitoreo de niveles en un tanque de almacenamiento de líquidos. Mediante lógica combinacional, el sistema evalúa el estado de tres sensores (B1, B2 y B3) para identificar cinco condiciones operativas (H1 a H5), desde un tanque vacío hasta una alerta de sobrecapacidad, incluyendo una lógica de protección que detecta combinaciones imposibles de sensores.
 
-El desarrollo del proyecto se divide en tres fases integrales: la programación de la lógica de control mediante diagramas Ladder utilizando OpenPLC, la simulación virtual a través de una interfaz humano-máquina (HMI) configurada en CODESYS, y la validación en hardware real desplegando el firmware en un microcontrolador ESP32. Es un ejercicio práctico que conecta el diseño de automatización industrial con la electrónica física, demostrando cómo adaptar la lógica de software a escenarios con recursos de hardware limitados.
+El desarrollo se divide en tres fases:
+
+1. **Diseño:** definición de la lógica de estados y programación en diagrama Ladder en CODESYS.
+2. **Implementación:** montaje del hardware con un Arduino Uno como esclavo Modbus RTU, comunicación con el PLC virtual de CODESYS y construcción de la visualización (gemelo digital).
+3. **Validación:** comparación del comportamiento del sistema físico y de su gemelo digital para todas las combinaciones de sensores.
