@@ -1,29 +1,57 @@
-## 1. Arquitectura del Sistema y Lógica de Estados
+## 1. Arquitectura del sistema y lógica de estados
 
-El sistema evalúa el estado de tres sensores de nivel (B1, B2, B3) para determinar cinco posibles estados de salida (H1 a H5). La lógica incluye protección contra errores físicos (combinaciones imposibles de sensores).
+El sistema evalúa tres sensores de nivel (B1, B2, B3) para determinar cinco estados de salida (H1 a H5). La lógica incluye protección contra errores físicos.
 
-| Estado del Tanque | Entradas Activas | Salida Activa | Descripción Lógica |
+| Estado del tanque | Entradas activas (B1-B2-B3) | Salida | Descripción |
 | --- | --- | --- | --- |
-| **Vacío** | Ninguna (0-0-0) | **H1** | El tanque no contiene líquido. |
-| **Nivel Bajo** | B1 (1-0-0) | **H2** | El líquido cubre únicamente el sensor de fondo. |
-| **Nivel Medio (Óptimo)** | B1, B2 (1-1-0) | **H3** | El líquido alcanza el nivel operativo de trabajo. |
-| **Sobrecapacidad** | B1, B2, B3 (1-1-1) | **H4** | Riesgo de desborde; todos los sensores cubiertos. |
-| **Error Físico** | Ej: B2 o B3 sin B1 | **H5** | Falla de hardware. Líquido detectado arriba sin detección en el fondo. |
+| Vacío | 0-0-0 | H1 | El tanque no contiene líquido. |
+| Nivel bajo | 1-0-0 | H2 | El líquido cubre solo el sensor de fondo. |
+| Nivel medio (óptimo) | 1-1-0 | H3 | El líquido alcanza el nivel operativo. |
+| Sobrecapacidad | 1-1-1 | H4 | Riesgo de desborde. |
+| Error de sensores | 0-1-0, 0-0-1, 1-0-1, 0-1-1 | H5 | Líquido detectado arriba sin detección en niveles inferiores. |
 
----
+### Arquitectura de comunicación
 
-## 2. Direccionamiento y Mapa de Pines (OpenPLC / ESP32)
+```
+Pulsadores (B1, B2, B3) → Arduino Uno ⇄ Modbus RTU (USB, 9600 8N1) ⇄ PLC virtual CODESYS ⇄ Visualización (gemelo digital)
+                          LEDs (H1 a H5) ←──────────────────────────┘
+```
+
+El Arduino actúa como esclavo Modbus (dirección 1) y CODESYS como maestro. El Arduino reporta el estado de los botones y recibe el estado de los LEDs calculado por la lógica Ladder.
+
+## 2. Fase de diseño
+
+### 2.1 Lógica en Ladder
+
+La lógica se programó en CODESYS con cinco redes, una por salida:
+
+- **H1:** B1 negado, B2 negado, B3 negado.
+- **H2:** B1 normal, B2 negado, B3 negado.
+- **H3:** B1 normal, B2 normal, B3 negado.
+- **H4:** B1, B2 y B3 normales.
+- **H5:** tres ramas en paralelo: (B3 y B2 negado), (B2 y B1 negado), (B3 y B1 negado).
+
+<img width="1558" height="585" alt="image" src="https://github.com/user-attachments/assets/d80e028b-2194-4b51-afe6-3669313d9983" />
 
 
-| Variable | Función | Tipo | Localización (OpenPLC) | Pin Físico ESP32 |
-| --- | --- | --- | --- | --- |
-| **B1** | Sensor Fondo | Entrada | `%IX0.0` | **13** |
-| **B2** | Sensor Medio | Entrada | `%IX0.1` | **14** |
-| **B3** | Sensor Tope | Entrada | `%IX0.2` | **27** |
-| **H1** | Luz Vacío | Salida | `%QX0.0` | **15** |
-| **H2** | Luz Nivel Bajo | Salida | `%QX0.1` | **2*** |
-| **H3** | Luz Nivel Medio | Salida | `%QX0.2` | **4** |
-| **H4** | Luz Alerta Alta | Salida | `%QX0.3` | **16** |
-| **H5** | Luz Error | Salida | `%QX0.4` | **17** |
+### 2.2 Variables del gemelo digital
 
-*> Nota: El GPIO 2 está enlazado internamente al LED azul (D2) del ESP32. Este LED se encenderá simultáneamente con la salida H2, sirviendo como indicador de depuración.*
+Para controlar el sistema desde el hardware y desde la pantalla, cada sensor tiene dos fuentes:
+
+| Variable | Origen |
+| --- | --- |
+| HW_B1, HW_B2, HW_B3 | Botones físicos (leídos por Modbus) |
+| VB1, VB2, VB3 | Interruptores virtuales de la visualización |
+| B1, B2, B3 | Resultado efectivo: HW_Bn OR VBn |
+
+Tres redes iniciales combinan ambas fuentes, y el resto de la lógica usa B1, B2 y B3.
+
+
+### 2.3 Mapa Modbus
+
+| Elemento | Tipo | Dirección Modbus | Función Modbus |
+| --- | --- | --- | --- |
+| B1, B2, B3 | Entradas discretas | 0, 1, 2 | 2 (Read Discrete Inputs) |
+| H1 a H5 | Coils | 5, 6, 7, 8, 9 | 15 (Write Multiple Coils) |
+
+
