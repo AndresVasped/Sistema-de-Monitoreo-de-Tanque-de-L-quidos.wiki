@@ -18,7 +18,7 @@
 - **Entradas:** cada pulsador se conectó entre su pin y GND. Se usa la resistencia pull-up interna del Arduino (`INPUT_PULLUP`), por lo que no se requiere resistencia externa. Un botón presionado se lee como activo.
 - **Salidas:** cada LED se conectó con una resistencia de 220 a 330 Ω en serie, con el cátodo a GND.
 
-<img width="900" height="1600" alt="WhatsApp Image 2026-10-30 at 22 06 32" src="https://github.com/user-attachments/assets/9cb2f8e5-9d72-416a-8838-a1fb523db72e" />
+<img width="900" height="1600" alt="image" src="https://github.com/user-attachments/assets/32dcf2e6-5e94-4a02-8115-c8baa4d99609" />
 
 ### 3.3 Firmware del Arduino (esclavo Modbus RTU)
 
@@ -59,7 +59,7 @@ void loop() {
 ### 3.4 Configuración en CODESYS
 
 1. Proyecto estándar con el dispositivo **CODESYS Control Win V3 x64** y programa en Ladder.
-2. Árbol de dispositivos: **Modbus COM Port**, **Modbus Client COM Port** y **Modbus Serial Device** (esclavo con dirección 1).
+2. Árbol de dispositivos: **Modbus COM Port**, **Modbus Client COM Port** y **Modbus Serial Device**.
 3. Puerto serie configurado a 9600, paridad NONE, 8 bits, 1 bit de parada.
 4. Canal de entradas: Read Discrete Inputs, cíclico a 100 ms, offset 0x0000, longitud 3.
 5. Canal de salidas: Write Multiple Coils, cíclico a 100 ms, offset 0x0005, longitud 5.
@@ -71,13 +71,14 @@ void loop() {
 La pantalla contiene tres interruptores virtuales (VB1, VB2, VB3) para simular los sensores y cinco lámparas ligadas a H1 a H5 que reflejan el estado del tanque.
 
 <img width="977" height="560" alt="image" src="https://github.com/user-attachments/assets/2d1cc323-3946-438c-bd76-c2e97f28b6b3" />
+<img width="900" height="1600" alt="image" src="https://github.com/user-attachments/assets/93feb10e-2069-4ffc-937c-1c93bb11591a" />
+<img width="900" height="1600" alt="image" src="https://github.com/user-attachments/assets/2a72758d-4b2f-4633-a6fe-f56ae17cfe3b" />
+<img width="900" height="1600" alt="image" src="https://github.com/user-attachments/assets/62ff8226-79db-4812-bdd5-e54d339979da" />
 
 ## 4. Fase de validación
 
 Se verificó que el montaje físico y el gemelo digital producen las mismas salidas para las ocho combinaciones de sensores, usando botones físicos, interruptores virtuales y combinaciones de ambos.
 
-
-[Insertar fotos y capturas de al menos un caso por estado]
 
 ## 5. Problemas encontrados y decisiones de diseño
 
